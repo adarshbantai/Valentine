@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hearts-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .heart-float {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.5);
+            animation: floatUp 6s linear infinite;
+            font-size: 20px;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            width: 85%;
+            max-width: 400px;
+            z-index: 1;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-family: 'Pacifico', cursive;
+            font-size: 28px;
+            margin-bottom: 30px;
+            font-weight: normal;
+            line-height: 1.4;
+        }
+
+        .btn-container {
+            position: relative;
+            /* This flex container keeps buttons side-by-side initially */
+            display: flex; 
+            justify-content: center;
+            align-items: center;
+            gap: 20px; /* Space between buttons */
+            min-height: 50px; /* Keeps layout stable when No moves away */
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #yes {
+            background-color: #ff4d6d;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+            z-index: 10;
+        }
+
+        #no {
+            background-color: #f1f1f1;
+            color: #555;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            /* Position absolute removed so it sits next to Yes initially */
+        }
+
+        .message-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-top: -10px;
+        }
+
+        .message-text {
+            font-family: 'Pacifico', cursive;
+            font-size: 24px;
+            color: #ff4d6d;
+            margin-bottom: 15px;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .gif-container img {
+            width: 100%;
+            max-width: 280px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<div class="card">
+    <h1 id="mainTitle">Will You Be My Valentine? 💖</h1>
+
+    <div class="btn-container" id="btnGroup">
+        <button id="yes" onclick="sayYes()">Yes 😍</button>
+        <button id="no" onclick="moveNo()">No 🙈</button>
+    </div>
+
+    <div class="message-container" id="successContent">
+        <div class="message-text">Yay, I knew it! ❤️</div>
+        <div class="gif-container">
+            <img src="https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif" alt="Cute GIF">
+        </div>
+    </div>
+</div>
+
+<script>
+    function sayYes() {
+        document.getElementById("btnGroup").style.display = "none";
+        document.getElementById("mainTitle").style.display = "none";
+        document.getElementById("successContent").style.display = "flex";
+        createHearts(30);
+    }
+
+    function moveNo() {
+        const noBtn = document.getElementById("no");
+        
+        // Calculate bounds
+        const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+        const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+
+        const x = Math.random() * maxX;
+        const y = Math.random() * maxY;
+
+        // Make it float only after the first click
+        noBtn.style.position = "fixed"; 
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+    }
+
+    function createHearts(num) {
+        const bg = document.getElementById('heartsBg');
+        for (let i = 0; i < num; i++) {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-float');
+            heart.innerHTML = '❤';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            bg.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 6000);
+        }
+    }
+
+    setInterval(() => {
+        createHearts(3);
+    }, 500);
+
+</script>
+
+</body>
+</html>
